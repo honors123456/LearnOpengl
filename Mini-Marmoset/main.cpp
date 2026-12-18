@@ -3,6 +3,8 @@
 #include "Deferred_lab/DeferredLab.h"
 #include "Ssao_lab/SsaoLab.h"
 #include "Gpu_lab/GpuLab.h"
+#include "Shadow_lab/ShadowLab.h"
+#include "Profile_lab/ProfileLab.h"
 
 #include <QtQml/qqml.h>
 
@@ -43,30 +45,32 @@ int main(int argc, char *argv[])
     QCommandLineParser parser;
     parser.setApplicationDescription(QStringLiteral("OpenGL learning workbench"));
     parser.addHelpOption();
-    parser.addOption({QStringLiteral("module"), QStringLiteral("Initial module index (0-3)."), QStringLiteral("index")});
+    parser.addOption({QStringLiteral("module"), QStringLiteral("Initial module index (0-5)."), QStringLiteral("index")});
     parser.addOption({QStringLiteral("capture"), QStringLiteral("Save a UI screenshot and exit."), QStringLiteral("file")});
     parser.addOption({QStringLiteral("compact"), QStringLiteral("Open at 1080 x 720." )});
     parser.process(app);
 
-    // 默认进入 PBR；索引 0～3 对应 PBR、Deferred、SSAO、GPU Simulation。
+    // 默认进入 PBR；索引 0～5 对应 PBR、Deferred、SSAO、GPU Simulation、Shadow、Profiling。
     // 同时检查转换是否成功和索引范围，非法输入返回退出码 2。
     int initialModule = 0;
     if (parser.isSet(QStringLiteral("module"))) {
         bool valid = false;
         initialModule = parser.value(QStringLiteral("module")).toInt(&valid);
-        if (!valid || initialModule < 0 || initialModule > 3) {
-            qCritical() << "--module must be an integer from 0 to 3";
+        if (!valid || initialModule < 0 || initialModule > 5) {
+            qCritical() << "--module must be an integer from 0 to 5";
             return 2;
         }
     }
 
     // 在加载界面前向 QML 根上下文传入启动参数，使界面初始化即可读取。
     // 后续需要注册自定义 QML 类型时，也应在 engine.load() 之前完成。
-    // 注册四个独立视口类型；构造函数不创建 GL 资源。
+    // 注册六个独立视口类型；构造函数不创建 GL 资源。
     qmlRegisterType<PbrLab>("Marmoset.Labs", 1, 0, "PbrLab");
     qmlRegisterType<DeferredLab>("Marmoset.Labs", 1, 0, "DeferredLab");
     qmlRegisterType<SsaoLab>("Marmoset.Labs", 1, 0, "SsaoLab");
     qmlRegisterType<GpuLab>("Marmoset.Labs", 1, 0, "GpuLab");
+    qmlRegisterType<ShadowLab>("Marmoset.Labs", 1, 0, "ShadowLab");
+    qmlRegisterType<ProfileLab>("Marmoset.Labs", 1, 0, "ProfileLab");
 
     QQmlApplicationEngine engine;
     engine.rootContext()->setContextProperty(QStringLiteral("initialModuleIndex"), initialModule);

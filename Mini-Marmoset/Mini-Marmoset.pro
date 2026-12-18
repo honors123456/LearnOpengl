@@ -1,8 +1,10 @@
-# Single qmake application; all four labs are selectable in the workbench.
 TEMPLATE = app
 TARGET = Mini-Marmoset
 
-SOURCES += $$quote($$PWD/main.cpp)
+HEADERS += $$quote($$PWD/stb_image.h)
+SOURCES += $$quote($$PWD/main.cpp) \
+    stb_image_impl.cpp
+
 INCLUDEPATH += $$quote($$PWD)
 
 QT += quick qml gui quickcontrols2
@@ -52,3 +54,5 @@ include($$PWD/Pbr_lab/Pbr_lab.pri)
 include($$PWD/Deferred_lab/Deferred_lab.pri)
 include($$PWD/Ssao_lab/Ssao_lab.pri)
 include($$PWD/Gpu_lab/Gpu_lab.pri)
+include($$PWD/Shadow_lab/Shadow_lab.pri)
+include($$PWD/Profile_lab/Profile_lab.pri)

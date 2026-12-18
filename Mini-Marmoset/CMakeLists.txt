@@ -38,6 +38,8 @@ add_subdirectory(Pbr_lab)
 add_subdirectory(Deferred_lab)
 add_subdirectory(Ssao_lab)
 add_subdirectory(Gpu_lab)
+add_subdirectory(Shadow_lab)
+add_subdirectory(Profile_lab)
 
 option(BUILD_GEOMETRY_TESTS "Build CPU-only geometry and OBJ regression tests" OFF)
 if(BUILD_GEOMETRY_TESTS)

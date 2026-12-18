@@ -1,5 +1,9 @@
 # 当前目录调整
 
+- 2026-12-15 15:38：进行中：按要求精简 `Pbr_lab/`，删除 `Pbr_lab/render/` 全部代写组件（`GpuMesh`、`PbrAssetPath`、`PbrMaterial`、`IblEnvironment`）及天空盒／IBL 烘焙着色器，仅保留 `PbrLab.h/.cpp` 实验 0 材质球阵列、核心 `pbr.vert/.frag` 与 `light.vert/.frag` 以及 `assets/` 真实资产（Utah Teapot OBJ、5 张 `rusty_metal_04` PBR 贴图、4K `kloppenheim_06_puresky` HDR）；实验 1／2 当前仅清屏待用户亲手实现。同步更新 `Pbr_lab.pri`、`Pbr_lab/CMakeLists.txt` 与 `PbrModule.qml`；编码往返、Uniform 匹配、无残留引用及 `git diff --check` 通过，未编译运行。
+
+- 2026-12-15 11:04：进行中：新增 Shadow（`Shadow_lab/ShadowLab`，方向光阴影与 PCF）与 Profiling（`Profile_lab/ProfileLab`，RenderDoc 抓帧与真实 GPU Pass 计时）两个未补全模块骨架，结构与其他 lab 一致（独立 `QQuickFramebufferObject` 视口、`synchronize()` 同步参数与实验索引、当前只清屏）。接入根 `Mini-Marmoset.pro`、`CMakeLists.txt`、`main.cpp`（`--module 0..5`）、`ui/workbench.qrc`、`ui/main.qml`（`Ctrl+1..6`）并同步 `AGENTS.md`、`README.md`、`docs/ARCHITECTURE.md`。严格 GB2312／UTF-8 编码往返检查、Qt 5.12.12 `qmllint`（`main.qml`、`ShadowModule.qml`、`ProfileModule.qml`）及 `git diff --check` 全部通过；未编译、未运行，实际构建与界面切换待验证。
+
 - 2026-11-17 17:05：最近完成：参数滑条交互区域扩大至 40px，手柄命中区域 28px、可见圆点 18px，补充悬停与按下反馈，轨道对齐手柄中心。Qt 5.12.12 软件后端回归 7 passed／0 failed，覆盖边缘点击、拖动与数值同步；旧组件新增用例失败。git diff --check 通过。未重新构建或运行主程序；日志位于 .tmp/slider-hit-area/。
 
 - 2026-11-17 10:47：进行中：PBR 移除 Camera 依赖，直接保存相机位置，固定视场角 60°；保留 m_orbit 环绕与滚轮距离控制。移除 qmake 的 Camera 编译入口，原类文件保留。编码、引用和差异静态检查通过；未编译、未运行，构建与实际渲染待验证。

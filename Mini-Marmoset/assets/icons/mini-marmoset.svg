@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <title>Mini-Marmoset</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#20252b"/>
+  <path d="M56 184V72H82L128 132L174 72H200V184H172V118L128 174L84 118V184Z" fill="#80cbb7"/>
+</svg>

@@ -13,7 +13,7 @@ ApplicationWindow {
     height: typeof compactWindow !== "undefined" && compactWindow ? 720 : 900
     minimumWidth: 960
     minimumHeight: 640
-    title: "Mini-Marmoset · " + (currentModule ? currentModule.title : "OpenGL Lab")
+    title: "Mini-Marmoset"
     color: Theme.background
     background: Rectangle { color: Theme.background }
     font.family: Theme.fontFamily
@@ -40,15 +40,15 @@ ApplicationWindow {
     property bool inspectorOpen: true
     property bool showGuides: true
     property string notice: ""
-    readonly property var moduleNames: ["PBR / IBL", "Deferred", "SSAO", "GPU Simulation"]
+    readonly property var moduleNames: ["PBR / IBL", "Deferred", "SSAO", "GPU Simulation", "Shadow", "Profiling"]
     // 模块文件顺序与 --module 索引一致，加载后的对象保存在 loadedModules。
-    readonly property var moduleFiles: ["PbrModule.qml", "DeferredModule.qml", "SsaoModule.qml", "GpuModule.qml"]
-    property var loadedModules: [null, null, null, null]
+    readonly property var moduleFiles: ["PbrModule.qml", "DeferredModule.qml", "SsaoModule.qml", "GpuModule.qml", "ShadowModule.qml", "ProfileModule.qml"]
+    property var loadedModules: [null, null, null, null, null, null]
     readonly property var currentModule: loadedModules[moduleIndex]
 
     // 切换模块时清空阶段选择和提示，不重建模块，因此保留各模块参数。
     function selectModule(index) {
-        if (index < 0 || index >= 4) return
+        if (index < 0 || index >= moduleFiles.length) return
         moduleIndex = index
         stageIndex = 0
         notice = ""
@@ -56,7 +56,7 @@ ApplicationWindow {
     // 显示短时操作反馈；重复通知重新启动清除定时器。
     function notify(message) { notice = message; noticeTimer.restart() }
 
-    // 常驻 Loader 创建四个模块状态对象，实际视口由下方独立 Loader 创建。
+    // 常驻 Loader 创建各模块状态对象，实际视口由下方独立 Loader 创建。
     Repeater {
         id: moduleLoaders
         model: window.moduleFiles
@@ -85,6 +85,8 @@ ApplicationWindow {
     Shortcut { sequence: "Ctrl+2"; onActivated: window.selectModule(1) }
     Shortcut { sequence: "Ctrl+3"; onActivated: window.selectModule(2) }
     Shortcut { sequence: "Ctrl+4"; onActivated: window.selectModule(3) }
+    Shortcut { sequence: "Ctrl+5"; onActivated: window.selectModule(4) }
+    Shortcut { sequence: "Ctrl+6"; onActivated: window.selectModule(5) }
     Shortcut { sequence: "Ctrl+Shift+F"; onActivated: window.focusViewport = !window.focusViewport }
     Shortcut { sequence: "Escape"; enabled: window.focusViewport; onActivated: window.focusViewport = false }
     Shortcut { sequence: "Ctrl+D"; onActivated: window.diagnosticsOpen = !window.diagnosticsOpen }
@@ -101,7 +103,8 @@ ApplicationWindow {
             color: Theme.header
             RowLayout {
                 anchors.fill: parent
-                anchors.leftMargin: 22; anchors.rightMargin: 20
+                anchors.leftMargin: 22;
+                anchors.rightMargin: 20
                 spacing: 24
                 ColumnLayout {
                     spacing: 2
@@ -124,7 +127,6 @@ ApplicationWindow {
                     }
                 }
                 Item { Layout.fillWidth: true }
-                Label { text: "工作台骨架"; color: Theme.warning; font.pixelSize: 12; visible: window.width >= 1200 }
             }
         }
 
@@ -135,6 +137,7 @@ ApplicationWindow {
             Layout.fillHeight: true
             spacing: 0
 
+            //左侧面板
             Rectangle {
                 // 左侧列表由当前模块 experiments 提供，按面板开关控制显示。
                 visible: window.experimentsOpen && !window.focusViewport
@@ -162,19 +165,10 @@ ApplicationWindow {
                         }
                     }
                     Item { Layout.fillHeight: true }
-                    Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
-                    Label {
-                        text: "同一工作台切换四个模块，\n共享界面与交互组件。"
-                        color: Theme.muted; font.pixelSize: 11; lineHeight: 1.6
-                        Layout.topMargin: 10; Layout.bottomMargin: 8
-                    }
-                    LabButton {
-                        text: "查看接入说明"
-                        Layout.fillWidth: true
-                        onClicked: { window.diagnosticsOpen = true; window.diagnosticTab = 1 }
-                    }
                 }
             }
+
+            //可拖动滑柄
             Rectangle {
                 visible: window.experimentsOpen && !window.focusViewport
                 Layout.fillHeight: true; Layout.preferredWidth: 7; color: Theme.background
@@ -195,54 +189,13 @@ ApplicationWindow {
                 }
             }
 
+            //中间显示面板
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 Layout.minimumWidth: 370
                 spacing: 0
 
-                Rectangle {
-                    Layout.fillWidth: true; Layout.preferredHeight: 52
-                    color: Theme.surface
-                    RowLayout {
-                        anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12; spacing: 8
-                        LabButton {
-                            objectName: "experimentsToggle"
-                            enabled: !window.focusViewport
-                            checkable: true
-                            text: "实验列表"; selected: window.experimentsOpen
-                            onClicked: window.experimentsOpen = !window.experimentsOpen
-                        }
-                        ComboBox {
-                            // 视口上方的选择器与左侧实验列表共用 experimentIndex。
-                            id: experimentSelect
-                            Layout.fillWidth: true; Layout.maximumWidth: 220
-                            implicitHeight: 34
-                            textRole: "title"
-                            model: window.currentModule ? window.currentModule.experiments : []
-                            currentIndex: window.currentModule ? window.currentModule.experimentIndex : 0
-                            onActivated: if (window.currentModule) window.currentModule.experimentIndex = index
-                            Accessible.name: "当前实验"
-                        }
-                        Item { Layout.fillWidth: true }
-                        LabButton {
-                            objectName: "focusViewportToggle"
-                            text: window.focusViewport ? "退出专注" : "专注视口"
-                            checkable: true
-                            selected: window.focusViewport
-                            onClicked: window.focusViewport = !window.focusViewport
-                            ToolTip.visible: hovered || activeFocus
-                            ToolTip.text: "专注视口 · Ctrl+Shift+F；Esc 退出"
-                        }
-                        LabButton {
-                            objectName: "inspectorToggle"
-                            enabled: !window.focusViewport
-                            checkable: true
-                            text: "参数"; selected: window.inspectorOpen
-                            onClicked: window.inspectorOpen = !window.inspectorOpen
-                        }
-                    }
-                }
                 Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
 
                 Label {
@@ -272,31 +225,80 @@ ApplicationWindow {
                         onLoaded: if (item && "showGuides" in item) item.showGuides = Qt.binding(function() { return window.showGuides })
                     }
 
+                    // 右上角浮动布局控制条：切换左侧栏、仅显示/复原中间面板与右侧栏。
                     Row {
-                        anchors.top: parent.top; anchors.left: parent.left; anchors.margins: 16
+                        anchors.top: parent.top
+                        anchors.right: parent.right
+                        anchors.margins: 12
                         spacing: 8
-                        Rectangle {
-                            width: viewportLabel.implicitWidth + 20; height: 28; radius: 4
-                            color: Theme.surface; border.color: Theme.border
-                            Label { id: viewportLabel; anchors.centerIn: parent; text: "视口 / " + (window.currentModule && window.currentModule.rendererReady ? "已接入" : "待接入"); color: Theme.muted; font.pixelSize: 11 }
-                        }
-                    }
 
-                    LabButton {
-                        anchors.top: parent.top;
-                        anchors.right: parent.right;
-                        anchors.margins: 16
-                        visible: viewportLoader.item !== null && "showGuides" in viewportLoader.item
-                        text: "辅助网格";
-                        checkable: true
-                        selected: window.showGuides
-                        onClicked: window.showGuides = !window.showGuides
+                        Rectangle {
+                            height: 34
+                            width: viewportControlsRow.implicitWidth + 6
+                            radius: 4
+                            color: Theme.surface
+                            border.color: Theme.border
+
+                            // 拦截按钮间隙上的鼠标和滚轮事件，避免误触底层 OpenGL 视口交互。
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                onWheel: wheel.accepted = true
+                            }
+
+                            Row {
+                                id: viewportControlsRow
+                                anchors.centerIn: parent
+                                spacing: 2
+
+                                ViewportIconButton {
+                                    objectName: "experimentsToggle"
+                                    iconType: "leftPanel"
+                                    selected: window.experimentsOpen && !window.focusViewport
+                                    tooltipText: selected ? "隐藏左侧面板" : "展开左侧面板"
+                                    onClicked: {
+                                        if (window.focusViewport) {
+                                            window.focusViewport = false
+                                            window.experimentsOpen = true
+                                            window.inspectorOpen = false
+                                        } else {
+                                            window.experimentsOpen = !window.experimentsOpen
+                                        }
+                                    }
+                                }
+
+                                ViewportIconButton {
+                                    objectName: "focusViewportToggle"
+                                    iconType: "focusViewport"
+                                    selected: window.focusViewport
+                                    tooltipText: window.focusViewport ? "复原两侧面板 · Esc" : "只显示中间面板 · Ctrl+Shift+F"
+                                    onClicked: window.focusViewport = !window.focusViewport
+                                }
+
+                                ViewportIconButton {
+                                    objectName: "inspectorToggle"
+                                    iconType: "rightPanel"
+                                    selected: window.inspectorOpen && !window.focusViewport
+                                    tooltipText: selected ? "隐藏右侧面板" : "展开右侧面板"
+                                    onClicked: {
+                                        if (window.focusViewport) {
+                                            window.focusViewport = false
+                                            window.inspectorOpen = true
+                                            window.experimentsOpen = false
+                                        } else {
+                                            window.inspectorOpen = !window.inspectorOpen
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
                 Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
             }
 
+            //可拖动滑柄
             Rectangle {
                 visible: window.inspectorOpen && !window.focusViewport
                 Layout.fillHeight: true; Layout.preferredWidth: 7; color: Theme.background
@@ -316,6 +318,7 @@ ApplicationWindow {
                     onPositionChanged: if (pressed) window.inspectorPanelWidth = Math.max(250, Math.min(400, startWidth - (mapToItem(window.contentItem, mouse.x, 0).x - startX)))
                 }
             }
+
             // 右侧按参数规格动态创建编辑控件，重置仅影响当前模块。
             Rectangle {
                 visible: window.inspectorOpen && !window.focusViewport
@@ -338,7 +341,7 @@ ApplicationWindow {
                         }
                     }
                     Label {
-                        text: window.currentModule && window.currentModule.rendererReady ? "调整当前实验的渲染参数。" : "参数可编辑，渲染逻辑待接入。"
+                        text: window.currentModule && window.currentModule.rendererReady ? "" : ""
                         color: Theme.muted; font.pixelSize: 11; wrapMode: Text.WordWrap; Layout.fillWidth: true
                     }
                     Rectangle { Layout.fillWidth: true; height: 1; color: Theme.border }
@@ -357,18 +360,6 @@ ApplicationWindow {
                             }
                         }
                     }
-
-                    Rectangle {
-                        Layout.fillWidth: true;
-                        height: 1;
-                        color: Theme.border
-                    }
-
-                    Label {
-                        text: "参数保留在当前会话中。\n切换模块不会丢失，关闭程序后重置。"
-                        color: Theme.muted; font.pixelSize: 11; lineHeight: 1.5
-                        wrapMode: Text.WordWrap; Layout.fillWidth: true
-                    }
                 }
             }
         }
@@ -379,9 +370,8 @@ ApplicationWindow {
             Layout.fillWidth: true; Layout.preferredHeight: 30; color: Theme.header
             RowLayout {
                 anchors.fill: parent; anchors.leftMargin: 16; anchors.rightMargin: 16; spacing: 20
-                Label { text: window.notice || (window.currentModule && window.currentModule.rendererReady ? "就绪 · 渲染器已接入" : "就绪 · 渲染器待接入"); color: window.notice ? Theme.accent : Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
-                Label { text: Math.round(viewportLoader.width) + " × " + Math.round(viewportLoader.height) + " 逻辑像素"; color: Theme.muted; font.pixelSize: 11 }
-                Label { text: "GPU 数据：未接入"; color: Theme.muted; font.pixelSize: 11 }
+                Label { text: window.notice || (window.currentModule && window.currentModule.rendererReady ? "就绪" : "就绪"); color: window.notice ? Theme.accent : Theme.muted; font.pixelSize: 11; elide: Text.ElideRight; Layout.fillWidth: true }
+                Label { text: "GPU"; color: Theme.muted; font.pixelSize: 11 }
             }
         }
     }

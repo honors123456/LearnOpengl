@@ -2,9 +2,10 @@ import QtQuick 2.12
 import Marmoset.Labs 1.0
 import QtQml 2.12
 
-// PBR 材质与 IBL的界面配置；继承公共模块契约，目前不包含实际 GPU 渲染。
+// PBR 材质与 IBL 的界面配置；继承公共模块契约，当前保留材质球阵列渲染，模型材质与 IBL 待实现。
 LabModule {
     id: moduleRoot
+    rendererReady: true
     // 当前模块独立创建 OpenGL 视口；参数和实验选择同步给 C++ 渲染器。
     viewportComponent: Component {
         PbrLab {    // 实例化时创建 C++ PbrLab 对象

@@ -4,6 +4,7 @@
         <file alias="ui/Theme.qml">Theme.qml</file>
         <file alias="ui/qmldir">qmldir</file>
         <file alias="ui/LabButton.qml">LabButton.qml</file>
+        <file alias="ui/ViewportIconButton.qml">ViewportIconButton.qml</file>
         <file alias="ui/LabModule.qml">LabModule.qml</file>
         <file alias="ui/ViewportPlaceholder.qml">ViewportPlaceholder.qml</file>
         <file alias="ui/ParameterControl.qml">ParameterControl.qml</file>
@@ -12,5 +13,7 @@
         <file alias="ui/DeferredModule.qml">DeferredModule.qml</file>
         <file alias="ui/SsaoModule.qml">SsaoModule.qml</file>
         <file alias="ui/GpuModule.qml">GpuModule.qml</file>
+        <file alias="ui/ShadowModule.qml">ShadowModule.qml</file>
+        <file alias="ui/ProfileModule.qml">ProfileModule.qml</file>
     </qresource>
 </RCC>
